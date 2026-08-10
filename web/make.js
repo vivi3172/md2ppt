@@ -108,7 +108,8 @@ async function generate() {
   const roles = assignments.filter(a => a.role !== "skip").map(a => a.role);
   if (!roles.includes("cover") || !roles.includes("content")) { $("status").innerHTML = "⚠ 至少需要一頁封面與一頁內容頁"; return; }
   $("status").textContent = "產生中…";
-  const blob = await makePrototype(state.bytes, assignments, { JSZip: window.JSZip });
+  const tidyContent = $("tidyContent") ? $("tidyContent").checked : true;
+  const blob = await makePrototype(state.bytes, assignments, { JSZip: window.JSZip, tidyContent });
   const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = state.name + "_原型.pptx"; document.body.appendChild(a); a.click(); a.remove();
   $("status").innerHTML = `<span class="ok">✔ 已產生 ${esc(state.name)}_原型.pptx</span>　回主工具「選擇範本」上傳它即可。`;
 }

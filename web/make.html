@@ -42,13 +42,16 @@
 <main>
   <div class="card">
     <h2>把你的範本做成「原型」</h2>
-    <p class="sub">上傳一份 <code>.pptx</code>，指定每一頁的角色與對應欄位，就能產生「原型範本」。之後在主工具用它，簡報會 <b>100% 沿用你範本的背景、裝飾與母片</b>。不需要懂技術，也不用輸入任何代碼。</p>
+    <p class="sub">上傳一份 <code>.pptx</code>，指定每一頁的角色與對應欄位，就能產生「原型範本」。之後在主工具用它，簡報會 <b>100% 沿用你範本的背景、裝飾與母片</b>。不需要懂技術，也不用輸入任何代碼。<br>系統會 <b>自動整理成一份乾淨可用的原型</b>（移除內容頁多餘的文字區塊、修正常見結構問題），盡量避免錯誤發生。</p>
     <div id="drop" class="drop"><b>點這裡選擇 .pptx 範本</b>　或拖進來</div>
     <input id="pick" type="file" accept=".pptx" class="hide" />
   </div>
   <div id="editor"></div>
   <div id="bar" class="bar hide">
     <button class="btn primary" id="gen">產生原型範本 ↓</button>
+    <label style="display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);cursor:pointer">
+      <input type="checkbox" id="tidyContent" checked /> 自動整理內容頁（移除多餘文字區塊，保留背景）
+    </label>
     <span id="status" class="sub" style="margin:0"></span>
   </div>
 </main>

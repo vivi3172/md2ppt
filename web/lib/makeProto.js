@@ -84,7 +84,45 @@ function frameXml(pos, W, H) {
   return `<p:sp><p:nvSpPr><p:cNvPr id="90" name="{{IMAGE}}"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x="${x}" y="${y}"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:noFill/><a:ln><a:noFill/></a:ln></p:spPr><p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang="en-US" dirty="0"/><a:t>{{IMAGE}}</a:t></a:r></a:p></p:txBody></p:sp>`;
 }
 
-function markSlideXml(xml, a, W, H) {
+// 找出一個 shape 元素的結尾（grpSp 需平衡處理巢狀群組）
+function matchShapeEnd(s, start, tag) {
+  if (tag !== "grpSp") { const c = s.indexOf("</p:" + tag + ">", start); return c < 0 ? s.length : c + ("</p:" + tag + ">").length; }
+  const re = /<p:grpSp[\s>]|<\/p:grpSp>/g; re.lastIndex = start; let depth = 0, m;
+  while ((m = re.exec(s))) { if (m[0] === "</p:grpSp>") { if (--depth === 0) return m.index + m[0].length; } else depth++; }
+  return s.length;
+}
+// 內容頁自動整理，保留：含標記(標題/條列/截圖)的版位、圖片/logo、大面積背景；
+// 移除：客製文字區塊，以及小面積的自由裝飾(空色塊/殘留標註)，避免與截圖／條列打架。
+function tidyContentShapes(xml, W, H) {
+  const open = "<p:spTree>", oi = xml.indexOf(open); if (oi < 0) return xml;
+  const ci = xml.lastIndexOf("</p:spTree>"); if (ci < 0) return xml;
+  const head = xml.slice(0, oi + open.length), tail = xml.slice(ci);
+  const inner = xml.slice(oi + open.length, ci);
+  const gm = inner.match(/^([\s\S]*?<\/p:grpSpPr>)/); let prefix = "", rest = inner;
+  if (gm) { prefix = gm[1]; rest = inner.slice(gm[1].length); }
+  const TOKEN = /\{\{(TITLE|BULLETS|IMAGE|SECTION|SECTION_SUB|DATE|PRESENTER)\}\}/;
+  const areaFrac = c => { const m = c.match(/<a:ext cx="(\d+)" cy="(\d+)"\/>/); return m ? (+m[1] * +m[2]) / (W * H) : null; };
+  const out = []; let i = 0, ptr = 0;
+  while (i < rest.length) {
+    const mm = rest.slice(i).match(/<p:(sp|grpSp|pic|graphicFrame|cxnSp)[\s>]/);
+    if (!mm) break;
+    const start = i + mm.index, tag = mm[1], end = matchShapeEnd(rest, start, tag);
+    if (start > ptr) out.push(rest.slice(ptr, start));
+    const child = rest.slice(start, end);
+    const text = (child.match(/<a:t[^>]*>([\s\S]*?)<\/a:t>/g) || []).map(t => t.replace(/<[^>]+>/g, "")).join("").trim();
+    let keep;
+    if (TOKEN.test(child)) keep = true;              // 標記版位（標題/條列/截圖）
+    else if (tag === "pic") keep = true;             // 圖片 / logo / 照片
+    else if (text) keep = false;                     // 客製文字區塊 → 移除
+    else { const a = areaFrac(child); keep = (a === null || a >= 0.4); } // 無文字：只留大背景
+    if (keep) out.push(child);
+    ptr = end; i = end;
+  }
+  out.push(rest.slice(ptr));
+  return head + prefix + out.join("") + tail;
+}
+
+function markSlideXml(xml, a, W, H, tidy) {
   const paras = parseSlide(xml);
   const findRun = rid => { for (const p of paras) for (const r of p.runs) if (r.id === rid) return { p, r }; return null; };
   const F = a.fields || {};
@@ -117,6 +155,8 @@ function markSlideXml(xml, a, W, H) {
   for (const e of kept) xml = xml.slice(0, e.start) + e.rep + xml.slice(e.end);
   // image frame (content only)
   if (a.role === "content" && a.image && a.image !== "none") xml = xml.replace("</p:spTree>", frameXml(a.image, W, H) + "</p:spTree>");
+  // 內容頁自動整理（預設開）：移除多餘客製文字區塊，只留標題/條列/截圖與背景裝飾
+  if (a.role === "content" && tidy) xml = tidyContentShapes(xml, W, H);
   return xml;
 }
 
@@ -140,10 +180,11 @@ export async function makePrototype(bytes, assignments, opts) {
   if (!keep.length) throw new Error("請至少指定一頁的角色");
 
   // mark kept slide XMLs in place; collect their rels/original file names
+  const tidy = opts.tidyContent !== false;   // 預設開啟內容頁自動整理
   const keptPaths = new Set(keep.map(k => k.path));
   for (const k of keep) {
     const xml = await read(k.path);
-    zip.file(k.path, markSlideXml(xml, k.a, W, H));
+    zip.file(k.path, markSlideXml(xml, k.a, W, H, tidy));
   }
   // remove non-kept slides + their rels; remove notes
   for (const p of paths) if (!keptPaths.has(p)) { zip.remove(p); zip.remove("ppt/slides/_rels/" + base(p) + ".rels"); }
