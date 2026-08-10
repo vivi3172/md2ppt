@@ -1,0 +1,14 @@
+{
+  "name": "md2ppt",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Markdown → PowerPoint，完整沿用 .pptx 範本樣式（純前端，可部署 GitHub Pages）",
+  "scripts": {
+    "build:default": "node tools/make_default.mjs"
+  },
+  "dependencies": {
+    "jszip": "^3.10.1",
+    "pptxgenjs": "^3.12.0"
+  }
+}

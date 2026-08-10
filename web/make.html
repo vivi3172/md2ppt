@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>MD2PPT · 範本標記精靈</title>
+<link rel="icon" href="./favicon.ico" />
+<style>
+  :root{ --navy:#002060; --cyan:#00BDFF; --ink:#1f2733; --muted:#6b7686; --line:#e6e9ef; --bg:#f5f7fb; }
+  *{ box-sizing:border-box } body{ margin:0; font-family:"Microsoft JhengHei","Segoe UI",system-ui,sans-serif; color:var(--ink); background:var(--bg) }
+  header{ background:#20404f; border-bottom:1px solid #16323f; padding:10px 24px; display:flex; align-items:center; gap:16px }
+  .logo-img{ height:36px; display:block }
+  header h1{ font-size:16px; margin:0; color:#eaf4f9; font-weight:600 } header a{ margin-left:auto; color:#d6ecf5; font-size:13px }
+  main{ max-width:1000px; margin:0 auto; padding:24px 20px 70px }
+  .card{ background:#fff; border:1px solid var(--line); border-radius:12px; padding:20px; margin-bottom:16px }
+  h2{ font-size:19px; margin:0 0 4px } .sub{ color:var(--muted); font-size:14px; margin:0 0 16px }
+  .drop{ border:2px dashed #c7d0de; border-radius:12px; padding:30px; text-align:center; color:var(--muted); cursor:pointer }
+  .drop:hover{ border-color:var(--cyan); background:#f0faff; color:var(--navy) }
+  .btn{ border:0; border-radius:10px; padding:11px 20px; font-size:15px; font-weight:700; cursor:pointer; font-family:inherit }
+  .btn.primary{ background:var(--cyan); color:#003 } .btn.ghost{ background:#eef2f8; color:var(--navy) } .btn:disabled{ opacity:.45; cursor:not-allowed }
+  .slide{ border:1px solid var(--line); border-radius:10px; padding:14px 16px; margin-bottom:12px }
+  .slide h3{ margin:0 0 10px; font-size:15px; display:flex; align-items:center; gap:10px }
+  .slide .idx{ background:var(--navy); color:#fff; border-radius:6px; padding:2px 9px; font-size:12px }
+  .fields{ display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:10px 16px }
+  label.f{ display:block; font-size:12px; color:var(--muted); margin-bottom:3px }
+  select{ width:100%; padding:7px 8px; border:1px solid #cfd6e2; border-radius:8px; font-family:inherit; font-size:13px; background:#fff }
+  .runs{ font-size:12px; color:#9aa3b2; margin-top:8px; max-height:60px; overflow:auto }
+  .tag{ font-size:11px; padding:2px 8px; border-radius:6px; color:#fff }
+  .bar{ position:sticky; bottom:0; background:#fff; border-top:1px solid var(--line); padding:14px 20px; display:flex; gap:14px; align-items:center; margin:0 -20px -70px; }
+  .ok{ color:#12b886 } .hide{ display:none } code{ background:#eef2f8; padding:1px 6px; border-radius:5px }
+</style>
+</head>
+<body>
+<header>
+  <img class="logo-img" src="./md2pdf_logo.png" alt="md2ppt" />
+  <h1>範本標記精靈</h1>
+  <a href="./index.html">← 回主工具</a>
+</header>
+<main>
+  <div class="card">
+    <h2>把你的範本做成「原型」</h2>
+    <p class="sub">上傳一份 <code>.pptx</code>，指定每一頁的角色與對應欄位，就能產生「原型範本」。之後在主工具用它，簡報會 <b>100% 沿用你範本的背景、裝飾與母片</b>。不需要懂技術，也不用輸入任何代碼。</p>
+    <div id="drop" class="drop"><b>點這裡選擇 .pptx 範本</b>　或拖進來</div>
+    <input id="pick" type="file" accept=".pptx" class="hide" />
+  </div>
+  <div id="editor"></div>
+  <div id="bar" class="bar hide">
+    <button class="btn primary" id="gen">產生原型範本 ↓</button>
+    <span id="status" class="sub" style="margin:0"></span>
+  </div>
+</main>
+
+<script src="./vendor/jszip.min.js"></script>
+<script type="module" src="./make.js"></script>
+</body>
+</html>

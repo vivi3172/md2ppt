@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>MD2PPT — Markdown 一鍵變簡報</title>
+<link rel="icon" href="./favicon.ico" />
+<style>
+  :root{ --navy:#002060; --cyan:#00BDFF; --royal:#2E6FD6; --ink:#1f2733; --muted:#6b7686; --line:#e6e9ef; --bg:#f5f7fb; --ok:#12b886; --warn:#e8830c; }
+  *{ box-sizing:border-box }
+  body{ margin:0; font-family:"Microsoft JhengHei","Segoe UI",system-ui,sans-serif; color:var(--ink); background:var(--bg); }
+  header{ background:#20404f; border-bottom:1px solid #16323f; padding:10px 24px; display:flex; align-items:center; gap:16px; }
+  .logo-img{ height:40px; display:block }
+  header .tag{ color:#bcd3dd; font-size:13px; margin-left:auto }
+  header a{ color:#d6ecf5 !important }
+  main{ max-width:960px; margin:0 auto; padding:28px 20px 60px }
+  .steps{ display:flex; gap:8px; margin-bottom:24px }
+  .steps div{ flex:1; text-align:center; font-size:13px; color:var(--muted); padding:10px 6px; border-bottom:3px solid var(--line) }
+  .steps div.on{ color:var(--navy); font-weight:700; border-color:var(--cyan) }
+  .steps div.done{ color:var(--ok); border-color:var(--ok) }
+  .card{ background:#fff; border:1px solid var(--line); border-radius:14px; padding:26px; box-shadow:0 1px 3px rgba(20,40,80,.04) }
+  .panel{ display:none } .panel.on{ display:block }
+  h2{ font-size:20px; margin:0 0 6px } .sub{ color:var(--muted); font-size:14px; margin:0 0 20px }
+  .drop{ border:2px dashed #c7d0de; border-radius:12px; padding:34px; text-align:center; color:var(--muted); cursor:pointer; transition:.15s }
+  .drop:hover,.drop.hot{ border-color:var(--cyan); background:#f0faff; color:var(--navy) }
+  .drop b{ color:var(--navy) }
+  .row{ display:flex; gap:14px; flex-wrap:wrap; align-items:center }
+  .btn{ appearance:none; border:0; border-radius:10px; padding:12px 22px; font-size:15px; font-weight:700; cursor:pointer; font-family:inherit }
+  .btn.primary{ background:var(--cyan); color:#003; } .btn.primary:hover{ filter:brightness(.95) }
+  .btn.ghost{ background:#eef2f8; color:var(--navy) } .btn.ghost:hover{ background:#e3e9f3 }
+  .btn:disabled{ opacity:.45; cursor:not-allowed }
+  .nav{ display:flex; justify-content:space-between; margin-top:24px }
+  .pill{ display:inline-block; background:#eef7ff; color:var(--navy); border-radius:999px; padding:4px 12px; font-size:13px; margin:3px 4px 0 0 }
+  .tmpl{ display:flex; gap:14px; flex-wrap:wrap; margin-top:6px }
+  .tmpl label{ flex:1; min-width:220px; border:2px solid var(--line); border-radius:12px; padding:16px; cursor:pointer }
+  .tmpl label.sel{ border-color:var(--cyan); background:#f0faff }
+  .tmpl b{ display:block; margin-bottom:4px }
+  .muted{ color:var(--muted); font-size:13px }
+  .slidelist{ margin-top:14px; max-height:340px; overflow:auto; border:1px solid var(--line); border-radius:10px }
+  .slidelist table{ width:100%; border-collapse:collapse; font-size:13px }
+  .slidelist td{ padding:7px 10px; border-bottom:1px solid #f0f2f6; vertical-align:top }
+  .slidelist tr:last-child td{ border-bottom:0 }
+  .tg{ display:inline-block; min-width:64px; font-size:11px; padding:2px 8px; border-radius:6px; color:#fff; text-align:center }
+  .warnbox{ background:#fff8ef; border:1px solid #f3d9b0; color:#8a5a12; border-radius:10px; padding:12px 14px; margin-top:16px; font-size:13px }
+  .statbig{ font-size:40px; font-weight:800; color:var(--navy) }
+  .done-emoji{ font-size:52px }
+  .hide{ display:none }
+  code{ background:#eef2f8; padding:1px 6px; border-radius:5px }
+  /* landing */
+  .home{ text-align:center; padding:8px 0 0 }
+  .hero h1{ font-size:30px; margin:18px 0 8px; color:var(--navy); letter-spacing:.5px }
+  .hero p{ color:var(--muted); font-size:16px; margin:0 0 30px }
+  .choices{ display:grid; grid-template-columns:1fr 1fr; gap:22px; max-width:860px; margin:0 auto }
+  .choice{ display:block; text-align:center; text-decoration:none; background:#fff; border:2px solid var(--line); border-radius:16px; padding:28px 26px; cursor:pointer; transition:.15s; font-family:inherit; color:var(--ink) }
+  .choice:hover{ border-color:var(--cyan); box-shadow:0 8px 24px rgba(20,40,80,.10); transform:translateY(-3px) }
+  .choice .ic{ width:150px; height:150px; margin:0 auto 18px }
+  .choice .ic img{ width:100%; height:100%; object-fit:cover; border-radius:18px; display:block; box-shadow:0 6px 18px rgba(20,40,80,.20) }
+  .choice h2{ font-size:21px; margin:0 0 8px }
+  .choice p{ color:var(--muted); font-size:14px; line-height:1.6; margin:0 0 18px; min-height:66px }
+  .choice .cta{ display:inline-block; font-weight:700; font-size:15px; color:var(--navy) }
+  .choice.primary{ border-color:#bfe9ff } .choice.primary .cta{ color:#0077b6 }
+  .badge{ display:inline-block; font-size:12px; font-weight:700; color:#0077b6; background:#e6f7ff; border-radius:999px; padding:3px 10px; margin-bottom:12px }
+  .hint{ color:var(--muted); font-size:13px; margin:30px auto 0; max-width:640px; line-height:1.7 }
+  .apptop{ margin-bottom:14px }
+  .apptop a{ color:var(--muted); font-size:14px; text-decoration:none; cursor:pointer }
+  .apptop a:hover{ color:var(--navy) }
+  @media(max-width:680px){ .choices{ grid-template-columns:1fr } .choice p{ min-height:0 } }
+</style>
+</head>
+<body>
+<header>
+  <img class="logo-img" src="./md2pdf_logo.png" alt="md2ppt" />
+  <span class="tag">把 Markdown 一鍵變成你的簡報 · 全程在瀏覽器完成，檔案不外傳</span>
+</header>
+
+<main>
+  <!-- Landing: choose a path -->
+  <section id="home" class="home">
+    <div class="hero">
+      <h1>你想做什麼？</h1>
+      <p>MD2PPT 把你的 Markdown 內容，套上範本樣式，變成可直接編輯的 PowerPoint。</p>
+    </div>
+    <div class="choices">
+      <button class="choice primary" id="goApp">
+        <div class="ic"><img src="./MDTOPPT.png" alt="" /></div>
+        <h2>做簡報</h2>
+        <p>我有一份文字內容（Markdown），想套用範本、加入截圖，做成 PowerPoint 簡報。</p>
+        <span class="cta">開始做簡報 →</span>
+      </button>
+      <a class="choice alt" href="./make.html">
+        <div class="ic"><img src="./PPTAgent.png" alt="" /></div>
+        <h2>設定我的範本</h2>
+        <p>把我自己的 .pptx 範本設定成「原型」，之後做簡報就能 100% 沿用它的背景與樣式。只需設定一次。</p>
+        <span class="cta">範本標記精靈 →</span>
+      </a>
+    </div>
+    <p class="hint">不確定選哪個？👉 大多數人直接選「<b>做簡報</b>」就好（內建通用範本可用）。<br>只有想套用「自己公司或個人的 .pptx 範本樣式」時，才需要先用一次「設定我的範本」。</p>
+  </section>
+
+  <!-- App: the 4-step wizard -->
+  <div id="app" class="hide">
+  <div class="apptop"><a id="backHome">← 回首頁</a></div>
+  <div class="steps">
+    <div id="tab1" class="on">① 選擇內容</div>
+    <div id="tab2">② 選擇範本樣式</div>
+    <div id="tab3">③ 預覽</div>
+    <div id="tab4">④ 下載簡報</div>
+  </div>
+
+  <div class="card">
+    <!-- Step 1 -->
+    <section id="p1" class="panel on">
+      <h2>選擇你的內容</h2>
+      <p class="sub">選一個「內容資料夾」（裡面放一份 <code>.md</code> 文字稿，圖片放在同資料夾或 <code>images</code> 內）。也可以只選一個 <code>.md</code> 檔。</p>
+      <div id="drop" class="drop">
+        <p style="font-size:16px;margin:0 0 6px"><b>點這裡選擇資料夾</b>　或把資料夾拖進來</p>
+        <p class="muted" style="margin:0">不需要懂技術，你的內容不會上傳到任何伺服器</p>
+      </div>
+      <input id="pickFolder" type="file" webkitdirectory multiple class="hide" />
+      <input id="pickMd" type="file" accept=".md,text/markdown" class="hide" />
+      <div class="row" style="margin-top:14px">
+        <button class="btn ghost" id="btnFolder">選擇資料夾</button>
+        <button class="btn ghost" id="btnMd">只選一個 .md 檔</button>
+      </div>
+      <div id="contentInfo" style="margin-top:16px"></div>
+      <div class="nav"><span></span><button class="btn primary" id="next1" disabled>下一步 →</button></div>
+    </section>
+
+    <!-- Step 2 -->
+    <section id="p2" class="panel">
+      <h2>選擇範本樣式</h2>
+      <p class="sub">簡報會沿用範本的配色與字型。可用內建範本，或上傳你自己的 <code>.pptx</code>。</p>
+      <div class="tmpl">
+        <label id="optDefault" class="sel"><input type="radio" name="tpl" value="default" checked hidden />
+          <b>使用內建範本</b><span class="muted">簡潔通用風格（中性配色，無品牌）</span></label>
+        <label id="optUpload"><input type="radio" name="tpl" value="upload" hidden />
+          <b>上傳我的範本 .pptx</b><span class="muted" id="upName">沿用你範本的配色與字型</span>
+          <div style="margin-top:10px"><button class="btn ghost" id="btnTpl" type="button">選擇 .pptx</button></div>
+          <input id="pickTpl" type="file" accept=".pptx" class="hide" />
+        </label>
+      </div>
+      <div class="nav"><button class="btn ghost" id="back2">← 上一步</button><button class="btn primary" id="next2">下一步 →</button></div>
+    </section>
+
+    <!-- Step 3 -->
+    <section id="p3" class="panel">
+      <h2>預覽</h2>
+      <p class="sub">我已依你的內容自動排版。確認沒問題就可以產生簡報。</p>
+      <div class="row">
+        <div><div class="statbig" id="stSlides">–</div><div class="muted">總張數</div></div>
+        <div style="margin-left:24px"><div class="statbig" id="stSecs">–</div><div class="muted">章節</div></div>
+        <div style="margin-left:24px"><div class="statbig" id="stImgs">–</div><div class="muted">圖片</div></div>
+      </div>
+      <div id="warnWrap"></div>
+      <div class="slidelist"><table id="slideTable"></table></div>
+      <div class="nav"><button class="btn ghost" id="back3">← 上一步</button><button class="btn primary" id="next3">產生簡報 →</button></div>
+    </section>
+
+    <!-- Step 4 -->
+    <section id="p4" class="panel" style="text-align:center">
+      <div id="working">
+        <h2>產生中…</h2><p class="sub">正在於你的瀏覽器內組裝簡報，請稍候。</p>
+      </div>
+      <div id="finished" class="hide">
+        <div class="done-emoji">🎉</div>
+        <h2>完成！</h2>
+        <p class="sub">你的簡報已產生並下載。可直接在 PowerPoint 開啟編輯。</p>
+        <button class="btn primary" id="dl">重新下載</button>
+        <div class="nav" style="justify-content:center;gap:14px"><button class="btn ghost" id="restart">再做一份</button></div>
+      </div>
+      <div id="failed" class="hide">
+        <div class="done-emoji">⚠️</div><h2>產生失敗</h2><p class="sub" id="errMsg"></p>
+        <button class="btn ghost" id="back4">← 回上一步</button>
+      </div>
+    </section>
+  </div>
+  </div>
+</main>
+
+<script src="./vendor/jszip.min.js"></script>
+<script src="./vendor/pptxgen.bundle.js"></script>
+<script type="module" src="./app.js"></script>
+</body>
+</html>

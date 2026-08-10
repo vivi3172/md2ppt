@@ -1,0 +1,6 @@
+node_modules/
+tmp/
+*_簡報.pptx
+*_簡報.pdf
+*.pdf
+.DS_Store
