@@ -10,9 +10,10 @@
   *{ box-sizing:border-box }
   body{ margin:0; font-family:"Microsoft JhengHei","Segoe UI",system-ui,sans-serif; color:var(--ink); background:var(--bg); }
   header{ background:#20404f; border-bottom:1px solid #16323f; padding:10px 24px; display:flex; align-items:center; gap:16px; }
-  .logo-img{ height:40px; display:block }
+  .logo-img{ height:40px; display:block; cursor:pointer }
   header .tag{ color:#bcd3dd; font-size:13px; margin-left:auto }
-  header a{ color:#d6ecf5 !important }
+  .homebtn{ display:inline-flex; align-items:center; gap:6px; background:#fff; color:#20404f; font-size:14px; font-weight:700; text-decoration:none; cursor:pointer; padding:9px 18px; border-radius:10px; box-shadow:0 2px 8px rgba(0,0,0,.20) }
+  .homebtn:hover{ background:#eef4f8 }
   main{ max-width:960px; margin:0 auto; padding:28px 20px 60px }
   .steps{ display:flex; gap:8px; margin-bottom:24px }
   .steps div{ flex:1; text-align:center; font-size:13px; color:var(--muted); padding:10px 6px; border-bottom:3px solid var(--line) }
@@ -72,8 +73,9 @@
 </head>
 <body>
 <header>
-  <img class="logo-img" src="./md2pdf_logo.png" alt="md2ppt" />
+  <img class="logo-img" id="logoHome" src="./md2pdf_logo.png" alt="md2ppt" title="回首頁" />
   <span class="tag">把 Markdown 一鍵變成你的簡報 · 全程在瀏覽器完成，檔案不外傳</span>
+  <a id="headerHome" class="homebtn hide">← 回首頁</a>
 </header>
 
 <main>
@@ -102,7 +104,6 @@
 
   <!-- App: the 4-step wizard -->
   <div id="app" class="hide">
-  <div class="apptop"><a id="backHome">← 回首頁</a></div>
   <div class="steps">
     <div id="tab1" class="on">① 選擇內容</div>
     <div id="tab2">② 選擇範本樣式</div>

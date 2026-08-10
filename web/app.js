@@ -126,9 +126,12 @@ function wire() {
   $("dl").onclick = download;
 
   // landing ↔ wizard
-  const home = $("home"), app = $("app");
-  if ($("goApp")) $("goApp").onclick = () => { home.classList.add("hide"); app.classList.remove("hide"); window.scrollTo(0, 0); };
-  if ($("backHome")) $("backHome").onclick = () => { app.classList.add("hide"); home.classList.remove("hide"); window.scrollTo(0, 0); };
+  const home = $("home"), app = $("app"), headerHome = $("headerHome"), logoHome = $("logoHome");
+  const goHome = () => { app.classList.add("hide"); home.classList.remove("hide"); if (headerHome) headerHome.classList.add("hide"); window.scrollTo(0, 0); };
+  const goApp = () => { home.classList.add("hide"); app.classList.remove("hide"); if (headerHome) headerHome.classList.remove("hide"); window.scrollTo(0, 0); };
+  if ($("goApp")) $("goApp").onclick = goApp;
+  if (headerHome) headerHome.onclick = goHome;
+  if (logoHome) logoHome.onclick = goHome;
 
   const selTpl = mode => { state.tplMode = mode; $("optDefault").classList.toggle("sel", mode === "default"); $("optUpload").classList.toggle("sel", mode === "upload"); };
   $("optDefault").onclick = () => selTpl("default");
