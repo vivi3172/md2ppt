@@ -56,4 +56,4 @@ node tools/cli.mjs <內容資料夾> <範本.pptx> <輸出.pptx>
 
 ## 授權
 
-個人專案，歡迎自由使用。
+本專案採用 [MIT License](LICENSE)，歡迎自由使用、修改與散布。

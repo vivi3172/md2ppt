@@ -62,8 +62,11 @@
   .badge{ display:inline-block; font-size:12px; font-weight:700; color:#0077b6; background:#e6f7ff; border-radius:999px; padding:3px 10px; margin-bottom:12px }
   .hint{ color:var(--muted); font-size:13px; margin:30px auto 0; max-width:640px; line-height:1.7 }
   .apptop{ margin-bottom:14px }
-  .apptop a{ color:var(--muted); font-size:14px; text-decoration:none; cursor:pointer }
-  .apptop a:hover{ color:var(--navy) }
+  .apptop a{ display:inline-flex; align-items:center; gap:6px; background:#eef2f8; color:var(--navy); font-size:14px; font-weight:600; text-decoration:none; cursor:pointer; padding:8px 16px; border-radius:9px; border:1px solid var(--line) }
+  .apptop a:hover{ background:#e3e9f3; border-color:#cdd6e4 }
+  .folderex{ background:#f7f9fc; border:1px solid var(--line); border-radius:10px; padding:12px 16px; margin:0 0 18px }
+  .folderex-t{ font-size:12px; color:var(--muted); margin-bottom:6px; font-weight:700 }
+  .folderex pre{ margin:0; font-family:"Consolas","Courier New",monospace; font-size:13px; line-height:1.65; color:var(--ink); white-space:pre; overflow-x:auto }
   @media(max-width:680px){ .choices{ grid-template-columns:1fr } .choice p{ min-height:0 } }
 </style>
 </head>
@@ -111,7 +114,15 @@
     <!-- Step 1 -->
     <section id="p1" class="panel on">
       <h2>選擇你的內容</h2>
-      <p class="sub">選一個「內容資料夾」（裡面放一份 <code>.md</code> 文字稿，圖片放在同資料夾或 <code>images</code> 內）。也可以只選一個 <code>.md</code> 檔。</p>
+      <p class="sub">選一個「內容資料夾」：裡面放一份 <code>.md</code> 文字稿，圖片放進 <code>images</code> 資料夾。也可以只選一個 <code>.md</code> 檔。</p>
+      <div class="folderex">
+        <div class="folderex-t">📁 資料夾結構範例</div>
+<pre>我的簡報/
+├── 簡報內容.md
+└── images/
+    ├── 01.png
+    └── 02.png</pre>
+      </div>
       <div id="drop" class="drop">
         <p style="font-size:16px;margin:0 0 6px"><b>點這裡選擇資料夾</b>　或把資料夾拖進來</p>
         <p class="muted" style="margin:0">不需要懂技術，你的內容不會上傳到任何伺服器</p>

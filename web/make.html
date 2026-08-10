@@ -10,7 +10,9 @@
   *{ box-sizing:border-box } body{ margin:0; font-family:"Microsoft JhengHei","Segoe UI",system-ui,sans-serif; color:var(--ink); background:var(--bg) }
   header{ background:#20404f; border-bottom:1px solid #16323f; padding:10px 24px; display:flex; align-items:center; gap:16px }
   .logo-img{ height:36px; display:block }
-  header h1{ font-size:16px; margin:0; color:#eaf4f9; font-weight:600 } header a{ margin-left:auto; color:#d6ecf5; font-size:13px }
+  header h1{ font-size:16px; margin:0; color:#eaf4f9; font-weight:600 }
+  header a{ margin-left:auto; display:inline-flex; align-items:center; gap:6px; background:rgba(255,255,255,.14); color:#eaf4f9; font-size:13px; font-weight:600; text-decoration:none; padding:8px 15px; border-radius:9px }
+  header a:hover{ background:rgba(255,255,255,.26) }
   main{ max-width:1000px; margin:0 auto; padding:24px 20px 70px }
   .card{ background:#fff; border:1px solid var(--line); border-radius:12px; padding:20px; margin-bottom:16px }
   h2{ font-size:19px; margin:0 0 4px } .sub{ color:var(--muted); font-size:14px; margin:0 0 16px }
@@ -34,7 +36,7 @@
 <header>
   <img class="logo-img" src="./md2pdf_logo.png" alt="md2ppt" />
   <h1>範本標記精靈</h1>
-  <a href="./index.html">← 回主工具</a>
+  <a href="./index.html">← 回首頁</a>
 </header>
 <main>
   <div class="card">
