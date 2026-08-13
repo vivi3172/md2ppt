@@ -75,6 +75,17 @@ async function generate() {
 }
 function download() { if (!state.lastBlob) return; const a = document.createElement("a"); a.href = URL.createObjectURL(state.lastBlob); a.download = state.outName; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
 
+// 下載「寫得好的範例包」（.md + images，客戶端打包）
+async function downloadSample() {
+  const zip = new window.JSZip(); const root = zip.folder("範例簡報"); const img = root.folder("images");
+  const add = async (url, folder, name) => { const r = await fetch(url); if (!r.ok) throw new Error("範例檔載入失敗（" + name + "）"); folder.file(name, await r.arrayBuffer()); };
+  await add("./sample/" + encodeURIComponent("範例簡報.md"), root, "範例簡報.md");
+  await add("./sample/images/01-dashboard.png", img, "01-dashboard.png");
+  await add("./sample/images/02-editor.png", img, "02-editor.png");
+  const blob = await zip.generateAsync({ type: "blob" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "MD2PPT範例包.zip"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+
 /* ---------- preview ---------- */
 const TG = { cover: ["封面", "#002060"], agenda: ["目錄", "#2E6FD6"], section: ["章節", "#00A0D8"], content: ["內容", "#12b886"], flow: ["流程", "#8b5cf6"], closing: ["結尾", "#6b7686"] };
 function buildPreview() {
@@ -82,7 +93,15 @@ function buildPreview() {
   const secs = deck.filter(d => d.t === "section").length;
   const imgs = deck.filter(d => d.t === "content" && d.img).length;
   $("stSlides").textContent = deck.length; $("stSecs").textContent = secs; $("stImgs").textContent = imgs;
-  $("warnWrap").innerHTML = warnings.length ? `<div class="warnbox"><b>${warnings.length} 個小提醒</b><br>` + warnings.map(w => "· " + w).join("<br>") + "</div>" : "";
+  // 貼心提醒（不影響產生）：分頁過多 / 重點過長
+  const contents = deck.filter(d => d.t === "content");
+  const hints = [];
+  const cont = contents.filter(d => /（續）/.test(d.title || "")).length;
+  if (cont) hints.push(`有 ${cont} 頁因重點較多自動分頁；想更精簡，可把內容拆成不同 ### 段落`);
+  const longB = contents.reduce((n, d) => n + (d.bullets || []).filter(b => b.replace(/^※\s*/, "").length > 45).length, 0);
+  if (longB) hints.push(`有 ${longB} 條重點偏長，建議「一句一重點」會更好讀`);
+  const all = [...warnings, ...hints];
+  $("warnWrap").innerHTML = all.length ? `<div class="warnbox"><b>💡 小建議（不影響產生）</b><br>` + all.map(w => "· " + w).join("<br>") + "</div>" : "";
   const rows = deck.map((d, i) => { const [lbl, col] = TG[d.t] || ["", "#999"]; const t = d.title || d.subtitle || (d.items ? d.items.join("、") : "") || ""; const extra = d.img ? ` <span class="muted">🖼 ${String(d.img).split("/").pop()}</span>` : (d.bullets && d.bullets.length ? ` <span class="muted">· ${d.bullets.length} 重點</span>` : ""); return `<tr><td style="width:34px;color:#9aa3b2">${i + 1}</td><td style="width:76px"><span class="tg" style="background:${col}">${lbl}</span></td><td>${escapeHtml(t)}${extra}</td></tr>`; }).join("");
   $("slideTable").innerHTML = rows;
 }
@@ -109,6 +128,7 @@ function wire() {
   const drop = $("drop");
   $("btnFolder").onclick = () => $("pickFolder").click();
   $("btnMd").onclick = () => $("pickMd").click();
+  if ($("btnSample")) $("btnSample").onclick = () => downloadSample().catch(e => alert(e.message || e));
   drop.onclick = () => $("pickFolder").click();
   $("pickFolder").onchange = async e => { try { await ingestFiles([...e.target.files]); showContentInfo(); } catch (err) { alert(err.message); } };
   $("pickMd").onchange = async e => { try { await ingestFiles([...e.target.files]); showContentInfo(); } catch (err) { alert(err.message); } };

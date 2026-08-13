@@ -68,6 +68,17 @@
   .folderex{ background:#f7f9fc; border:1px solid var(--line); border-radius:10px; padding:12px 16px; margin:0 0 18px }
   .folderex-t{ font-size:12px; color:var(--muted); margin-bottom:6px; font-weight:700 }
   .folderex pre{ margin:0; font-family:"Consolas","Courier New",monospace; font-size:13px; line-height:1.65; color:var(--ink); white-space:pre; overflow-x:auto }
+  .tips{ border:1px solid var(--line); border-radius:10px; margin:0 0 18px; background:#fff }
+  .tips summary{ cursor:pointer; padding:12px 16px; font-weight:700; color:var(--navy); font-size:14px; list-style:none }
+  .tips summary::-webkit-details-marker{ display:none }
+  .tips summary::before{ content:"▸ "; color:var(--cyan) }
+  .tips[open] summary::before{ content:"▾ " }
+  .tips-body{ padding:0 18px 16px; font-size:13.5px; color:var(--ink); line-height:1.85 }
+  .tips-body b{ color:var(--navy) } .tips-body ul{ margin:8px 0 0; padding-left:20px }
+  .tips-body .ex{ display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:12px }
+  .tips-body .ex h4{ margin:0 0 4px; font-size:13px } .tips-body .bad{ color:#c0392b } .tips-body .good{ color:#12855a }
+  .tips-body pre{ margin:0; background:#f7f9fc; border:1px solid var(--line); border-radius:8px; padding:10px 12px; font-family:"Consolas",monospace; font-size:12px; line-height:1.6; white-space:pre-wrap }
+  @media(max-width:640px){ .tips-body .ex{ grid-template-columns:1fr } }
   @media(max-width:680px){ .choices{ grid-template-columns:1fr } .choice p{ min-height:0 } }
 </style>
 </head>
@@ -124,6 +135,30 @@
     ├── 01.png
     └── 02.png</pre>
       </div>
+      <details class="tips">
+        <summary>💡 怎麼寫，簡報效果最好？</summary>
+        <div class="tips-body">
+          <b>核心原則：一頁只講一件事、條列短而少。</b>
+          <ul>
+            <li><b>##</b> = 章節（會自動變成目錄），建議 5–9 個</li>
+            <li><b>###</b> = 一張內容頁，一頁只放一個重點</li>
+            <li>條列「一句一重點」，一頁 <b>3–5 條</b>最好讀</li>
+            <li><b>![](images/xxx.png)</b> 一張圖一頁，放在相關條列的後面</li>
+            <li>開頭放 <code>--- title: 標題 ---</code> 讓封面完整</li>
+            <li>不想出現的段落，標題加「備註／待辦」或寫 <code>&lt;!-- ppt-skip --&gt;</code></li>
+          </ul>
+          <div class="ex">
+            <div><h4 class="bad">❌ 一頁塞一大段</h4><pre>### 系統設定
+系統設定包含號碼牌、掛號頁、
+診次時間…（一大段文字）</pre></div>
+            <div><h4 class="good">✅ 一頁一重點＋配圖</h4><pre>### 號碼牌設定
+- 可自動給號碼牌
+- 可依診次從 1 起算
+![](images/ticket.png)</pre></div>
+          </div>
+          <p style="margin:12px 0 0">不知道怎麼開始？👉 直接<b>下載範例包</b>，照著改最快。</p>
+        </div>
+      </details>
       <div id="drop" class="drop">
         <p style="font-size:16px;margin:0 0 6px"><b>點這裡選擇資料夾</b>　或把資料夾拖進來</p>
         <p class="muted" style="margin:0">不需要懂技術，你的內容不會上傳到任何伺服器</p>
@@ -133,6 +168,7 @@
       <div class="row" style="margin-top:14px">
         <button class="btn ghost" id="btnFolder">選擇資料夾</button>
         <button class="btn ghost" id="btnMd">只選一個 .md 檔</button>
+        <button class="btn ghost" id="btnSample">📦 下載範例包</button>
       </div>
       <div id="contentInfo" style="margin-top:16px"></div>
       <div class="nav"><span></span><button class="btn primary" id="next1" disabled>下一步 →</button></div>
